@@ -107,6 +107,13 @@ if (!SEC_inGroup('Root')) {
     exit;
 }
 
+// The Core does not load the plugin's hooks or language when it is disabled.
+if (!function_exists('plugin_chkVersion_captcha') || !isset($LANG_CP00['plugin'])) {
+    http_response_code(404);
+    COM_output(COM_createHTMLDocument('', array('pagetitle' => 'CAPTCHA')));
+    exit;
+}
+
 $pathLog = isset($_CONF['path_log']) ? $_CONF['path_log'] : '';
 $status = '';
 $clear = isset($_SERVER['REQUEST_METHOD'], $_POST['action'])
