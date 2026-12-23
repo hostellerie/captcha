@@ -288,6 +288,18 @@ function plugin_templatesetvars_captcha($name, &$template)
     if (!CAPTCHA_required($name, $settings)) {
         return;
     }
+
+    // Some integrations invoke both the direct hook and Geeklog's dispatcher.
+    // Reuse a challenge only for the same template instance and form context.
+    static $rendered;
+    if ($rendered === null) {
+        $rendered = new SplObjectStorage();
+    }
+    $forms = $rendered->contains($template) ? $rendered[$template] : array();
+    if (isset($forms[$name])) {
+        $template->set_var('captcha', $forms[$name]);
+        return;
+    }
     $now = time();
     $random = CAPTCHA_entropy(21);
     $id = '';
@@ -323,7 +335,9 @@ function plugin_templatesetvars_captcha($name, &$template)
             . '/captcha/style.css?v=' . plugin_chkVersion_captcha() . '"' . XHTML . '>');
     }
     $t->parse('output', 'page');
-    $template->set_var('captcha', $t->finish($t->get_var('output')));
+    $forms[$name] = $t->finish($t->get_var('output'));
+    $rendered[$template] = $forms;
+    $template->set_var('captcha', $forms[$name]);
 }
 
 /**

@@ -16,7 +16,8 @@ $_DB_dbms = 'mysql';
 $_USER = array('uid' => 1);
 $_TABLES = array('plugins' => 'test_plugins');
 $fixture = array('dbCalls' => 0, 'configReads' => 0, 'challenge' => null, 'affected' => 0,
-    'databaseError' => false, 'version' => '3.5.5', 'counter' => 1, 'settings' => array());
+    'challengeTime' => time(), 'databaseError' => false, 'version' => '3.5.5',
+    'counter' => 1, 'settings' => array());
 
 /** Verify a contract without relying on PHP assertion settings. */
 function check($condition, $label)
@@ -24,6 +25,25 @@ function check($condition, $label)
     if (!$condition) {
         throw new RuntimeException($label);
     }
+}
+
+/** Minimal template double for per-form rendering assertions. */
+class Template
+{
+    private $values = array();
+    public function __construct($path = '') {}
+    public function set_file($handle, $file) {}
+    public function set_var($name, $value = null)
+    {
+        if (is_array($name)) {
+            $this->values = array_replace($this->values, $name);
+        } else {
+            $this->values[$name] = $value;
+        }
+    }
+    public function get_var($name) { return $this->values[$name]; }
+    public function parse($target, $source) { $this->values[$target] = $this->values['csid']; }
+    public function finish($value) { return $value; }
 }
 
 class config
@@ -52,7 +72,11 @@ function DB_query($sql, $ignore = 0)
         return array('counter' => $fixture['counter']);
     }
     if (strpos($sql, 'SELECT validation') === 0) {
-        return $fixture['challenge'] !== null ? array('validation' => $fixture['challenge']) : false;
+        if (!preg_match('/\bcptime >= (\d+)\z/', $sql, $cutoff)) {
+            throw new RuntimeException('challenge lookup must include an expiry condition');
+        }
+        return $fixture['challenge'] !== null && $fixture['challengeTime'] >= (int) $cutoff[1]
+            ? array('validation' => $fixture['challenge']) : false;
     }
     if (strpos($sql, 'DELETE') === 0 && strpos($sql, 'session_id=') !== false) {
         $fixture['affected'] = $fixture['challenge'] === null ? 0 : 1;
@@ -96,6 +120,10 @@ check(plugin_compatible_with_this_version_captcha('captcha'), 'runtime baseline'
 $token = 'c' . str_repeat('a', 38);
 $_POST = array('csid' => $token, 'captcha' => '7', 'no_email' => '', 'comment_captcha' => '');
 $fixture['challenge'] = CAPTCHA_proof($token, 'registration', '7');
+// A normal form left open well beyond its validity window should not be accepted.
+$fixture['challengeTime'] = time() - 1800;
+check(plugin_itemPreSave_captcha('registration') === $LANG_CP00['session_expired'], 'expired form response rejected');
+$fixture['challengeTime'] = time();
 check(plugin_itemPreSave_captcha('registration') === '', 'valid registration response');
 check($fixture['challenge'] === null, 'accepted response consumed');
 check(plugin_itemPreSave_captcha('registration') !== '', 'used response is rejected');
@@ -110,7 +138,10 @@ check(plugin_commentPreSave_captcha(1, '', '', '', 0, 'article', 'text') === 1, 
 $fixture['databaseError'] = true;
 check(plugin_itemPreSave_captcha('registration') !== '', 'database unavailability fails closed');
 $fixture['databaseError'] = false;
+$fixture['counter'] = 30;
+check(CAPTCHA_budget('submit', 1800, 30), 'submit budget includes its configured upper bound');
 $fixture['counter'] = 31;
+check(!CAPTCHA_budget('submit', 1800, 30), 'submit budget refuses the next count');
 check(plugin_itemPreSave_captcha('registration') === $LANG_CP00['try_later'], 'rate threshold');
 $fixture['settings']['enable_registration'] = 0;
 check(plugin_itemPreSave_captcha('registration') === '', 'disabled protection setting preserved');
@@ -120,4 +151,18 @@ check(plugin_itemPreSave_captcha('registration') === '', 'authenticated scope pr
 $state = $fixture['settings'];
 check(plugin_upgrade_captcha() === 1 && $fixture['version'] === '3.6.0', 'migration from 3.5.5');
 check(plugin_upgrade_captcha() === 1 && $fixture['settings'] === $state, 'idempotent migration preserves settings');
+$fixture['counter'] = 1;
+$_USER['uid'] = 1;
+$firstForm = new Template();
+$secondForm = new Template();
+plugin_templatesetvars_captcha('forum', $firstForm);
+$firstToken = $firstForm->get_var('captcha');
+check(strlen($firstToken) === 39, 'protected form issues a token');
+$dbAfterFirst = $fixture['dbCalls'];
+plugin_templatesetvars_captcha('forum', $firstForm);
+check($fixture['dbCalls'] === $dbAfterFirst && $firstForm->get_var('captcha') === $firstToken,
+    'duplicate dispatcher invocation reuses the same rendering');
+plugin_templatesetvars_captcha('forum', $secondForm);
+check($fixture['dbCalls'] > $dbAfterFirst && $secondForm->get_var('captcha') !== $firstToken,
+    'independent form gets a different token');
 echo "CAPTCHA runtime contract OK\n";

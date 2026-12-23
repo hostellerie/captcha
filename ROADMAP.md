@@ -77,6 +77,21 @@ Le baseline de Memorandum remplace la cible historique de l’audit : Geeklog 2.
 - [x] [GitHub Actions](https://github.com/hostellerie/captcha/actions/runs/51311202102) : 4 versions PHP (5.6.40, 8.1, 8.3 et 8.4), construction et contrôle du ZIP, vérification de sa mise à jour sur la branche. Les tests CI des hooks utilisent des doubles Geeklog, pas quatre installations complètes.
 - [x] Sous Geeklog 2.2.2 natif : affichage HTTP des questions sur inscription, contact, calendrier et liens, avec PHP 5.6.40 et 8.4.27. L’inscription complète est confirmée sous PHP 8.4.27 ; les trois autres parcours n’ont pas été soumis de bout en bout.
 - [ ] Compléter la recette de tous les formulaires (notamment Forum, Media Gallery et Rating), le tactile réel, les technologies d’assistance et les performances sur une base de volume réaliste.
-- [ ] Qualifier le Core 2.2.2 et la Beta 2 non adaptés sous PHP 8.4 avant toute annonce globale. Les bancs isolés corrigent le motif PCRE de Net_URL2 et la gestion par le Core des avertissements volontairement masqués. Le plugin ne distribue aucune modification de Core.
+- [ ] Qualifier le Core 2.2.2 et la Beta 2 non adaptés sous PHP 8.4 avant toute annonce globale. Les bancs isolés corrigent la gestion par le Core des avertissements volontairement masqués. Le motif PCRE de Net_URL2 a nécessité une correction uniquement dans le banc 2.2.2 ; le fichier de la Beta 2 est identique au TAR officiel et contenait déjà le motif corrigé. Le plugin ne distribue aucune modification de Core.
 
 L’index de purge est créé sur une installation neuve. Une migration 3.5.5 conserve le schéma historique sans DDL ni écrasement de réglages ; l’ajout idempotent de l’index aux bases historiques reste à arbitrer avec une mesure de charge. PostgreSQL n’est pas annoncé. L’efficacité contre les bots évolués n’est pas établie ; pas de test en production avant la clôture des vérifications requises.
+
+
+## Recette complémentaire — 23 décembre 2026
+
+| Parcours | Observation native sur Geeklog 2.2.2 |
+| --- | --- |
+| Inscription | 3.6.0 : question active, résultat de la soumission et nouveau compte vérifiés lors de la première recette. |
+| Article, lien, événement | En mode passif, un enregistrement dans chaque file de modération sous 3.5.5/PHP 5.6.40 et 3.6.0/PHP 8.4.27. |
+| Prévisualisation et commentaire | En mode passif, un commentaire stocké sous chaque version. |
+| Contact et partage d’article | Redirections locales de succès sous les deux versions avec transport de courriel neutralisé ; aucune livraison testée. |
+| Forum 2.9.6 (`a985cf7`) | Rendu du défi actif ; en mode passif, création d’un sujet anonyme et consommation d’un seul jeton vérifiées. Balisage du défi mis en conformité avec le conteneur du formulaire. |
+| Media Gallery 2.0.0 (`812218c`) | Installation et index HTTP 200 ; pas de champ CAPTCHA ni d’appel au contrôle avant enregistrement. La présence de l’option historique n’implique pas de protection. |
+| Rating autonome | Compatibilité non certifiée : le [téléchargement officiel de Rating 2.3.0](https://www.geeklog.net/downloads/index.php/854) renvoie HTTP 404 et aucune version maintenue compatible n’a été retrouvée. Le moteur de notation de Media Gallery est distinct. |
+
+Modes comparés : le mode passif utilise les champs leurres et les contrôles serveur. Le vieux curseur est intentionnellement remplacé ; le mode actif n’est pas un test d’identité humaine. Tests synthétiques : réponse valide, incorrecte, non scalaire, utilisation unique, expiration, bornes du quota et indisponibilité de la base ; rappel du même hook sans nouveau jeton, formulaires distincts indépendants. Cela ne mesure ni le blocage des robots adaptatifs, ni le taux de faux positifs, ni la concurrence sous charge. Le sondage en conditions réelles reste ouvert. Le test de comparaison change de version PHP en même temps que de plugin : il vérifie les résultats fonctionnels du parcours, pas l’origine de toute divergence PHP.

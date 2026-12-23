@@ -19,11 +19,15 @@ Minimum targets: Geeklog 2.2.2, PHP 5.6.40 (OpenSSL on PHP 5.6), MySQL or MariaD
 - Rate limits use the network address reported by the web server, not an untrusted forwarded header. The default ceiling per site/address and 15-minute interval is 100 issued forms and 30 submissions; shared network addresses can hit it collectively. Rate records contain a short-lived address-derived key, not the literal address; expired records are removed by periodic sampled cleanup.
 - The built-in question and concealed fields reduce opportunistic spam, not coordinated abuse. Use moderation or independent traffic controls as appropriate. The transient database state is not tracking or telemetry.
 - The obsolete AJAX endpoint now returns HTTP 410. Remove obsolete static `captcha/jquery/` assets only after confirming no custom theme still links to them; they are not in the ZIP.
+- Core forms qualified on isolated Geeklog 2.2.2: registration, comments, contact, article sharing, article submissions, links and calendar events. Forum 2.9.6 topic composition and anonymous submission were also checked. Earlier Media Gallery and Rating integration switches remain available for compatible legacy callers; Media Gallery 2.0.0 does not render or validate CAPTCHA and the standalone Rating integration is not certified. Leave an unused integration switch off.
+- An archive-upload issue in Geeklog Core, tracked as [#1145](https://github.com/Geeklog-Core/geeklog/issues/1145), may affect PHP 8.4. Net_URL2 2.2.2 in Geeklog 2.2.2 can also warn with recent PCRE2; the independent dependency fix is already in Geeklog 2.2.3 Beta 2, which ships Net_URL2 2.2.3. This package does not patch the Core.
 - For tests and packaging: `php tests/runtime-test.php`, `python3 tools/build-zip.py`, `python3 tools/build-zip.py --check`. See the [roadmap](ROADMAP.md) for qualification gaps.
 
 ## Guide rapide en français
 
 Sauvegardez fichiers, base et configuration. Installez le ZIP depuis l’administration native des plugins. Pour une mise à jour depuis 3.5.5, lancez la mise à jour native sur **chaque site** utilisant les fichiers partagés. Les réglages et les droits existants sont conservés. Dans **Configuration → CAPTCHA**, sélectionnez les formulaires à protéger. L’ancien réglage « curseur » active désormais une question locale accessible au clavier ; s’il était désactivé, le mode passif reste actif. Dans une fenêtre privée, testez les formulaires utilisés sur votre site. Rechargez tout formulaire ouvert avant la mise à jour. N’activez un essai d’envoi de courriel que dans un environnement isolé prévu à cet effet.
+
+Forum 2.9.6 a été testé. Media Gallery 2.0.0 ne rend ni ne valide le CAPTCHA ; l’intégration du plugin Rating autonome n’est pas certifiée. Laissez désactivées les intégrations que votre site n’utilise pas.
 
 Le journal facultatif est visible dans l’administration Root. Il ne contient pas de nouvelle adresse réseau, de jeton ou de contenu de formulaire. Le module n’envoie plus de télémétrie. Ce filtre complète la modération, sans garantir qu’un visiteur est humain.
 
