@@ -154,7 +154,7 @@ if ($log === false) {
 
 $adminUrl = rtrim($_CONF['site_admin_url'], '/');
 $title = $LANG_CP00['plugin'];
-$T = new Template(__DIR__ . '/../templates');
+$T = new Template(rtrim($_CONF['path'], '/\\') . DIRECTORY_SEPARATOR . 'plugins/captcha/templates');
 $T->set_file(array('admin' => 'admin.thtml', 'log_template' => 'administration.thtml'));
 $T->set_var(array(
     'admin_url' => CAPTCHA_adminEscape($adminUrl . '/plugins/captcha/index.php'),
