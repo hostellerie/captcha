@@ -34,53 +34,29 @@
 // |                                                                           |
 // +---------------------------------------------------------------------------|
 
+global $LANG_CP00, $PLG_captcha_MESSAGE1, $PLG_captcha_MESSAGE2, $PLG_captcha_MESSAGE3;
+global $LANG_configsections, $LANG_confignames, $LANG_configsubgroups, $LANG_tab, $LANG_fs, $LANG_configselects;
+
 $LANG_CP00 = array (
-    'menulabel'         => 'CAPTCHA',
+    'conf_link' => "Configuration",
+    'log_token_error' => "The request was not validated. Reload the page and try again.",
+    'log_confirm_clear' => "Confirm clearing the CAPTCHA log.",
+    'log_tail' => "Showing up to the last 64 KiB.",
+    'log_failed' => "The CAPTCHA log could not be accessed.",
+    'log_empty' => "No CAPTCHA log entries.",
+    'admin_help_text' => "Choose protected forms in Configuration, then verify normal submission in a private browser window. CAPTCHA is one layer of spam protection, not proof of a human visitor.",
+    'admin_help' => "Help",
+    'session_expired' => "The verification has expired or was already used. Reload the form.",
+    'try_later' => "Verification is temporarily unavailable. Try again in a few minutes.",
+    'challenge_question' => "Anti-spam check: what is %d + %d?",
     'plugin'            => 'CAPTCHA',
     'access_denied'     => 'Access Denied',
-    'access_denied_msg' => 'You do not have the proper security privilege to access to this page.  Your user name and IP have been recorded.',
-    'admin'             => 'CAPTCHA Administration',
-    'install_header'    => 'CAPTCHA Plugin Install/Uninstall',
-    'installed'         => 'CAPTCHA is Installed',
-    'uninstalled'       => 'CAPTCHA is Not Installed',
-    'install_success'   => 'CAPTCHA Installation Successful.  <br /><br />Please review the system documentation and also visit the  <a href="%s">administration section</a> to insure your settings correctly match the hosting environment.',
-    'install_failed'    => 'Installation Failed -- See your error log to find out why.',
-    'uninstall_msg'     => 'Plugin Successfully Uninstalled',
-    'install'           => 'Install',
-    'uninstall'         => 'UnInstall',
-    'warning'           => 'Warning! Plugin is still Enabled',
-    'enabled'           => 'Disable plugin before uninstalling.',
-    'readme'            => 'CAPTCHA Plugin Installation',
-    'installdoc'        => "<a href=\"http://geeklog.fr/wiki/plugins:captcha\" target=\"_blank\">online wiki</a>",
-    'overview'          => 'CAPTCHA is a native geeklog plugin that provides an additional layer of security for spambots. <br /><br />A CAPTCHA (an acronym for "Completely Automated Public Turing test to tell Computers and Humans Apart", trademarked by Carnegie Mellon University) is a type of challenge-response test used in computing to determine whether or not the user is human.By implementing the CAPTCHA test, it should help reduce the number of Spambot entries on your site.',
-    'details'           => '',
-    'preinstall_check'  => '',
-    'geeklog_check'     => '',
-    'php_check'         => '',
-    'preinstall_confirm' => "",
-    'captcha_help'      => '',
-    'bypass_error'      => "You have attempted to bypass the CAPTCHA processing at this site, please use the New User link to register.",
-    'bypass_error_blank' => "You have attempted to bypass the CAPTCHA processing at this site.",
-    'entry_error'       => 'Our filter indicates an error. Please, read carefully the instructions below.',
-    'captcha_info'      => 'The CAPTCHA Plugin provides another layer of protection against SpamBots for your geeklog site.  See the <a href="%s">Online Documentation Wiki</a> for more info.',
-    'enabled_header'    => 'Current CAPTCHA Settings',
-    'view_logfile'      => 'View CAPTCHA Logfile',
-    'log_viewer'        => 'Geeklog Log Viewer',
-    'on'                => 'On',
-    'off'               => 'Off',
-    'save'              => 'Save',
-    'cancel'            => 'Cancel',
-    'success'           => 'Configuration Options successfully saved.',
-	'captcha'           => 'Security',
-	'question'          => 'The action below is for testing whether you are a human visitor and to prevent automated spam submissions. Un-lock to submit the form...',
-	'what_code'         => '',
-    'view_log'          => 'Views/Clear the Geeklog Log Files.',
-    'file'              => 'File:',
-    'view_file'         => 'View Log File',
+    'access_denied_msg' => "You do not have permission to access this page.",
+    'entry_error' => "Verification failed. Try again with the new question.",
+    'log_viewer' => "CAPTCHA log",
+    'view_log' => "View or clear the CAPTCHA log.",
     'clear_file'        => 'Clear Log File',
     'file_cleared'      => 'Log File Cleared',
-	'txtLock'           => 'Locked : form can\'t be submited',
-	'txtUnlock'         => 'Unlocked : form can be submited',
 );
 
 $PLG_captcha_MESSAGE1 = 'CAPTCHA plugin upgrade: Update completed successfully.';
@@ -108,8 +84,8 @@ $LANG_confignames['captcha'] = array(
 	'enable_calendar' => 'Enable Calendar Plugin Support',
 	'enable_links' => 'Enable Links Plugin Support',
 	'logging' => 'Log invalid CAPTCHA attempts',
-	'input_id' => 'Custom id for invisible input',
-	'use_slider' => 'Enable CAPTCHA slider',
+    'input_id' => "Honeypot field suffix (1–32 letters, digits, hyphens or underscores)",
+    'use_slider' => "Enable the local anti-spam question (formerly the slider setting)",
 );
 
 $LANG_configsubgroups['captcha'] = array(
@@ -130,4 +106,9 @@ $LANG_configselects['captcha'] = array(
     0 => array('True' => 1, 'False' => 0)
 );
 
-?>
+global $LANG_configtooltips;
+$LANG_configtooltips['captcha'] = array(
+    'use_slider' => "Keeping this option off preserves the former passive mode: the hidden fields and rate limit remain, but no question is displayed.",
+    'logging' => "The optional log records rejected contexts. New entries do not include form contents, network addresses or challenge tokens.",
+    'input_id' => "Leave the suggested suffix unless another field on the site conflicts with it.",
+);

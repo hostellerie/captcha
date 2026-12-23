@@ -32,7 +32,5 @@ $_SQL['cp_sessions'] =
             "  `cptime`  INT(11) NOT NULL default 0, " .
             "  `validation` varchar(40) NOT NULL default '', " .
             "  `counter`    TINYINT(4) NOT NULL default 0, " .
-            "  PRIMARY KEY (`session_id`) " .
+            "  PRIMARY KEY (`session_id`), KEY `captcha_cptime` (`cptime`) " .
             " );";
-
-?>

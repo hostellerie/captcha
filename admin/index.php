@@ -1,8 +1,8 @@
 <?php
 // +---------------------------------------------------------------------------+
-// | CAPTCHA v3.3 Plugin                                                       |
+// | CAPTCHA 3.6.0 Plugin                                                       |
 // +---------------------------------------------------------------------------+
-// | Admin Interface to CAPTCHA Plugin.                                        |
+// | admin/index.php - Root-only CAPTCHA log and settings navigation.                                        |
 // +---------------------------------------------------------------------------+
 // | Copyright (C) 2009-2010 by the following authors:                         |
 // |                                                                           |
@@ -31,152 +31,150 @@
 // +---------------------------------------------------------------------------+
 //
 
-require_once('../../../lib-common.php');
+require_once __DIR__ . '/../../../lib-common.php';
 
-function CP_array_sort($array, $key) {
-    for ($i=0;$i<sizeof($array);$i++) {
-        $sort_values[$i] = $array[$i][$key];
-    }
-    asort($sort_values);
-    reset($sort_values);
-    while (list($arr_key, $arr_val) = each($sort_values)) {
-        $sorted_arr[] = $array[$arr_key];
-    }
-    return $sorted_arr;
+/**
+ * Escape text and attribute values for rendering UTF-8 admin HTML.
+ *
+ * @param string $value Plain text from a trusted translation or the log.
+ * @return string Escaped HTML; invalid UTF-8 bytes are replaced.
+ */
+function CAPTCHA_adminEscape($value)
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Open only the plugin-owned regular log and make sure the opened descriptor
+ * matches the expected file. Do not follow a symlink or open an arbitrary path.
+ *
+ * @param string $pathLog Geeklog's configured local log directory.
+ * @param bool $write Whether the caller needs to clear the log in place.
+ * @return resource|false The verified log handle, or false on failure.
+ */
+function CAPTCHA_adminOpenLog($pathLog, $write)
+{
+    if ($pathLog === '') {
+        return false;
+    }
+    $path = rtrim($pathLog, '/\\') . DIRECTORY_SEPARATOR . 'captcha.log';
+    clearstatcache(true, $path);
+    if (!is_file($path) || is_link($path) || !is_readable($path) || ($write && !is_writable($path))) {
+        return false;
+    }
+    $expected = @lstat($path);
+    if ($expected === false || ($expected['mode'] & 0170000) !== 0100000 || $expected['nlink'] !== 1) {
+        return false;
+    }
 
-// Only let admin users access this page
+    $handle = @fopen($path, $write ? 'r+b' : 'rb');
+    if ($handle === false) {
+        return false;
+    }
+    $actual = fstat($handle);
+    if ($actual === false || ($actual['mode'] & 0170000) !== 0100000
+        || $actual['nlink'] !== 1 || $actual['dev'] !== $expected['dev'] || $actual['ino'] !== $expected['ino']) {
+        fclose($handle);
+        return false;
+    }
+
+    return $handle;
+}
+
+/**
+ * Read at most the last 64 KiB of the plugin-owned log.
+ *
+ * @param resource $handle Verified readable log descriptor.
+ * @return string|false Log tail (empty for an empty file) or false on failure.
+ */
+function CAPTCHA_adminReadLog($handle)
+{
+    $limit = 65536;
+    $stat = fstat($handle);
+
+    if ($stat === false || fseek($handle, max(0, $stat['size'] - $limit), SEEK_SET) !== 0) {
+        return false;
+    }
+
+    return stream_get_contents($handle, $limit);
+}
+
 if (!SEC_inGroup('Root')) {
-    // Someone is trying to illegally access this page
-    COM_errorLog("Someone has tried to illegally access the CAPTCHA Administration page.  User id: {$_USER['uid']}, Username: {$_USER['username']}, IP: " . $_SERVER['REMOTE_ADDR'],1);
-    $display  = COM_siteHeader();
-    $display .= COM_startBlock($LANG27[12]);
-    $display .= $LANG27[12];
-    $display .= COM_endBlock();
-    $display .= COM_siteFooter(true);
-    echo $display;
+    http_response_code(403);
+    COM_output(COM_createHTMLDocument(COM_showMessageText(
+        CAPTCHA_adminEscape(isset($LANG_CP00['access_denied']) ? $LANG_CP00['access_denied'] : 'Access denied')
+    )));
     exit;
 }
 
-$msg = '';
+$pathLog = isset($_CONF['path_log']) ? $_CONF['path_log'] : '';
+$status = '';
+$clear = isset($_SERVER['REQUEST_METHOD'], $_POST['action'])
+    && $_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'clear';
 
-if ( isset($_POST['mode']) ) {
-    $mode = COM_applyFilter($_POST['mode']);
-} else {
-    $mode = '';
-}
+if ($clear) {
+    if (!isset($_POST[CSRF_TOKEN]) || !is_string($_POST[CSRF_TOKEN]) || $_POST[CSRF_TOKEN] === '') {
+        http_response_code(403);
+        $status = isset($LANG_CP00['log_token_error']) ? $LANG_CP00['log_token_error'] : 'The request was not validated. Reload the page and try again.';
+    } elseif (COM_isDemoMode() || !isset($_POST['confirm_clear']) || $_POST['confirm_clear'] !== '1') {
+        $status = isset($LANG_CP00['log_confirm_clear']) ? $LANG_CP00['log_confirm_clear'] : 'Confirm clearing the CAPTCHA log.';
+    } elseif (SEC_checkToken()) {
+        $handle = CAPTCHA_adminOpenLog($pathLog, true);
+        $cleared = false;
+        if ($handle !== false) {
+            if (@flock($handle, LOCK_EX | LOCK_NB)) {
+                $cleared = @ftruncate($handle, 0) && @fflush($handle);
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
+        }
 
-if ( $mode == $LANG_CP00['cancel'] && !empty($LANG_CP00['cancel']) ) {
-    header('Location:' . $_CONF['site_admin_url'] . '/moderation.php');
-    exit;
-}
-
-
-$display = '';
-
-$T = new Template($_CONF['path'] . 'plugins/captcha/templates');
-$T->set_file (array ('admin' => 'admin.thtml'));
-
-$link = "<form name='captcha_conf_link' action='{$_CONF['site_admin_url']}/configuration.php' method='POST'>"
-				 . "<input type='hidden' name='conf_group' value='captcha'></form>"
-				 . "<a href='#' onclick=\"document.captcha_conf_link.submit()\">"
-				 . "{$LANG_CP00['conf_link']}</a>";
-				 
-$T->set_var(array(
-    'site_admin_url'            => $_CONF['site_admin_url'],
-    'site_url'                  => $_CONF['site_url'],
-    'lang_overview'             => sprintf($LANG_CP00['captcha_info'], 'http://geeklog.fr/wiki/plugins:captcha'),
-	'config_link'               => $link,
-    'lang_view_logfile'         => $LANG_CP00['view_logfile'],
-    'lang_msg'                  => $msg,
-	'lang_admin'                => $LANG_CP00['plugin'],
-    'version'                   => $_CP_CONF['version'],
-    's_form_action'             => $_CONF['site_admin_url'] . '/plugins/captcha/index.php',
-));
-
-
-
-$T->parse('output', 'admin');
-$display .= $T->finish($T->get_var('output'));
-
-// View Log
-
-$log = isset($_REQUEST['log']) ? COM_applyFilter($_REQUEST['log']) : '';
-
-$display .= COM_startBlock();
-
-$T = new Template($_CONF['path'] . '/plugins/captcha/templates');
-$T->set_file (array ('admin' => 'administration.thtml'));
-
-$T->set_var(array(
-    'site_admin_url'    => $_CONF['site_admin_url'],
-    'site_url'          => $_CONF['site_url'],
-    'lang_admin'        => $LANG_CP00['plugin'],
-    'version'           => $_CP_CONF['version'],
-));
-
-$retval .= "<br" . XHTML . '><p>' . $LANG_CP00['view_log'] . '</p>';
-$retval .= "<form method=\"post\" action=\"{$_CONF['site_admin_url']}/plugins/captcha/index.php\">";
-$retval .= "{$LANG_CP00['file']}&nbsp;&nbsp;&nbsp;";
-$files = array();
-
-if ($dir = @opendir($_CONF['path_log'])) {
-    while(($file = readdir($dir)) !== false) {
-        if (is_file($_CONF['path_log'] . $file)) { array_push($files,$file); }
+        $status = $cleared ? $LANG_CP00['file_cleared']
+            : (isset($LANG_CP00['log_failed']) ? $LANG_CP00['log_failed'] : 'The CAPTCHA log could not be accessed.');
     }
-    closedir($dir);
 }
 
-$retval .= '<select name="log">';
-if (empty($log)) { $log = $files[0]; } // default file to show
-for ($i = 0; $i < count($files); $i++) {
-    $retval .= '<option value="' . $files[$i] . '"';
-    if ($log == $files[$i]) { $retval .= ' selected="selected"'; }
-    $retval .= '>' . $files[$i] . '</option>';
-    next($files);
-}
-$retval .= "</select>&nbsp;&nbsp;&nbsp;&nbsp;";
-$retval .= "<input type=\"submit\" name=\"action\" value=\"{$LANG_CP00['view_file']}\"" . XHTML . ">";
-$retval .= "&nbsp;&nbsp;&nbsp;&nbsp;";
-$retval .= "<input type=\"submit\" name=\"action\" value=\"{$LANG_CP00['clear_file']}\"" . XHTML . ">";
-$retval .= "</form>";
-
-$action = COM_applyFilter($_REQUEST['action']);
-
-if ($action == $LANG_CP00['clear_file']) {
-    @unlink($_CONF['path_log'] . $log);
-    $timestamp = strftime( "%c" );
-    $fd = fopen( $_CONF['path_log'] . $log, 'a' );
-    fputs( $fd, "$timestamp - {$LANG_CP00['file_cleared']} \n" );
-    fclose($fd);
-    $action = $LANG_CP00['view_file'];
-}
-if ($action == $LANG_CP00['view_file']) {
-    $retval .= "<hr" . XHTML . "><p><b>{$LANG_CP00['file']} " . $log . "</b></p><div class=\"captcha_logview\">";
-	if (file_exists($_CONF['path_log'] . $log)) {
-    $retval .= implode('<br' . XHTML . '><br' . XHTML . '>', file($_CONF['path_log'] . $log));
-	}
-    $retval .= "</div>";
+$logFilename = $pathLog === '' ? '' : rtrim($pathLog, '/\\') . DIRECTORY_SEPARATOR . 'captcha.log';
+$handle = CAPTCHA_adminOpenLog($pathLog, false);
+$log = '';
+if ($handle !== false) {
+    $log = CAPTCHA_adminReadLog($handle);
+    fclose($handle);
+} elseif ($logFilename !== '' && (file_exists($logFilename) || is_link($logFilename))) {
+    $log = false;
 }
 
+$logStatus = '';
+if ($log === false) {
+    $log = '';
+    $logStatus = isset($LANG_CP00['log_failed']) ? $LANG_CP00['log_failed'] : 'The CAPTCHA log could not be accessed.';
+} elseif ($log === '') {
+    $logStatus = isset($LANG_CP00['log_empty']) ? $LANG_CP00['log_empty'] : 'No CAPTCHA log entries.';
+}
+
+$adminUrl = rtrim($_CONF['site_admin_url'], '/');
+$title = $LANG_CP00['plugin'];
+$T = new Template(__DIR__ . '/../templates');
+$T->set_file(array('admin' => 'admin.thtml', 'log_template' => 'administration.thtml'));
 $T->set_var(array(
-    'admin_body'    => $retval,
-    'title'         => $LANG_CP00['log_viewer'],
+    'admin_url' => CAPTCHA_adminEscape($adminUrl . '/plugins/captcha/index.php'),
+    'config_url' => CAPTCHA_adminEscape($adminUrl . '/configuration.php'),
+    'csrf_name' => CAPTCHA_adminEscape(CSRF_TOKEN),
+    'csrf_value' => CAPTCHA_adminEscape(SEC_createToken()),
+    'lang_admin' => CAPTCHA_adminEscape($title),
+    'lang_config' => CAPTCHA_adminEscape(isset($LANG_CP00['conf_link']) ? $LANG_CP00['conf_link'] : 'Configuration'),
+    'lang_help' => CAPTCHA_adminEscape(isset($LANG_CP00['admin_help']) ? $LANG_CP00['admin_help'] : 'Help'),
+    'lang_help_text' => CAPTCHA_adminEscape(isset($LANG_CP00['admin_help_text']) ? $LANG_CP00['admin_help_text'] : 'Choose protected forms in Configuration, then verify normal submission in a private browser window. CAPTCHA is one layer of spam protection, not proof of a human visitor.'),
+    'lang_log_title' => CAPTCHA_adminEscape($LANG_CP00['log_viewer']),
+    'lang_log_tail' => CAPTCHA_adminEscape(isset($LANG_CP00['log_tail']) ? $LANG_CP00['log_tail'] : 'Showing up to the last 64 KiB.'),
+    'lang_clear' => CAPTCHA_adminEscape($LANG_CP00['clear_file']),
+    'lang_confirm_clear' => CAPTCHA_adminEscape(isset($LANG_CP00['log_confirm_clear']) ? $LANG_CP00['log_confirm_clear'] : 'Confirm clearing the CAPTCHA log.'),
+    'log_status' => CAPTCHA_adminEscape($logStatus),
+    'status' => CAPTCHA_adminEscape($status),
+    'log' => CAPTCHA_adminEscape($log),
+    'version' => CAPTCHA_adminEscape(plugin_chkVersion_captcha()),
 ));
-
+$T->parse('log_section', 'log_template');
 $T->parse('output', 'admin');
-$display .= $T->finish($T->get_var('output'))  . COM_endBlock();
 
-//Output
-
-if (function_exists("COM_createHTMLDocument")) {
-    //Geeklog 2.0+
-	COM_output(COM_createHTMLDocument($display));
-} else {
-    COM_output(COM_siteHeader() . $display . COM_siteFooter(true));
-    
-}
-
-
-?>
+COM_output(COM_createHTMLDocument($T->finish($T->get_var('output')), array('pagetitle' => $title)));

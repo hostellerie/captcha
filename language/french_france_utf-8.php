@@ -34,100 +34,81 @@
 // |                                                                           |
 // +---------------------------------------------------------------------------|
 
+global $LANG_CP00, $PLG_captcha_MESSAGE1, $PLG_captcha_MESSAGE2, $PLG_captcha_MESSAGE3;
+global $LANG_configsections, $LANG_confignames, $LANG_configsubgroups, $LANG_tab, $LANG_fs, $LANG_configselects;
+
 $LANG_CP00 = array (
-    'menulabel'         => 'CAPTCHA',
+    'conf_link' => "Configuration",
+    'log_token_error' => "La demande n’a pas été validée. Rechargez la page et réessayez.",
+    'log_confirm_clear' => "Confirmez l’effacement du journal CAPTCHA.",
+    'log_tail' => "Affichage des derniers 64 Kio au maximum.",
+    'log_failed' => "Impossible d’accéder au journal CAPTCHA.",
+    'log_empty' => "Aucune entrée dans le journal CAPTCHA.",
+    'admin_help_text' => "Choisissez les formulaires à protéger dans Configuration, puis vérifiez leur envoi dans une fenêtre privée. Le CAPTCHA est une protection complémentaire contre le spam, pas une preuve qu’un visiteur est humain.",
+    'admin_help' => "Aide",
+    'session_expired' => "La vérification a expiré ou a déjà été utilisée. Rechargez le formulaire.",
+    'try_later' => "Vérification temporairement indisponible. Réessayez dans quelques minutes.",
+    'challenge_question' => "Vérification anti-spam : combien font %d + %d ?",
     'plugin'            => 'CAPTCHA',
-    'access_denied'     => 'Accès non authorisé',
-    'access_denied_msg' => 'Vous n\'avez pas les priviléges de sécurité pour accéder à cette page.  Votre nom de membre et votre adresse IP ont été enregistrés.',
-    'admin'             => 'CAPTCHA Administration',
-    'install_header'    => 'CAPTCHA Plugin Installation/Désinstallation',
-    'installed'         => 'CAPTCHA est installé',
-    'uninstalled'       => 'CAPTCHA n\'est pas installé',
-    'install_success'   => 'CAPTCHA Installation réussie.  <br /><br />Reportez vous à la documentation et visitez <a href="%s">la rubrique administration/a> pour vérifier que les paramêtres correspondent à l\'environnement de votre hébergement.',
-    'install_failed'    => 'L\'installation à échouée -- Vérifier votre fichier error.log pour en trouver la cause.',
-    'uninstall_msg'     => 'Le plugin est maintenant désinstallé',
-    'install'           => 'Installer',
-    'uninstall'         => 'Désinstaller',
-    'warning'           => 'Attention! Le plugin est toujours activé',
-    'enabled'           => 'Désactiver le plugin avant de le désinstaller.',
-    'readme'            => 'CAPTCHA Installation du plugin',
-    'installdoc'        => "<a href=\"{$_CONF['site_admin_url']}/plugins/captcha/install_doc.html\">Documentation d\'installation</a>",
-    'overview'          => 'CAPTCHA est un plugin natif de Geeklog qui apporte une protection supplémentaire contre le spam réalisé par des robots. <br /><br />Un test CAPTCHA (acronyme de "Completely Automated Public Turing test to tell Computers and Humans Apart", trademarked by Carnegie Mellon University) est un test pratiqué pour déterminé si l\'utilisateur est un humain. Ce simple test CAPTCHA permet de réduire considérablement le nombre de spams par des robots sur votre site.',
-    'details'           => '',
-    'preinstall_check'  => '',
-    'geeklog_check'     => '',
-    'php_check'         => '',
-    'preinstall_confirm' => "",
-    'captcha_help'		=> '',
-    'bypass_error'		=> "Vous ne pouvez pas court-circuiter la procédure CAPTCHA de ce site. Pour devenir membre merci d'utiliser le lien Devenir membre.",
-    'bypass_error_blank' => 'Vous n\'avez pas passé notre antispam, merci d\'essayer à nouveau.',
-    'entry_error'		=> 'Notre filtre indique une erreur. Lisez bien les indications ci-dessous.</b>',
-    'captcha_info'      => 'Le plugin CAPTCHA apporte une protection supplémentaire contre le spam réalisé par des robots pour votre site Geeklog.  Voir la <a href="%s">Documentation</a> pour plus d\'informations.',
-    'enabled_header'    => 'CAPTCHA paramêtres',
-    'view_logfile'      => 'Voir le Log de CAPTCHA',
-    'log_viewer'        => 'Accéder au Log de Geeklog',
-    'on'                => 'On',
-    'off'               => 'Off',
-    'save'              => 'Save',
-    'cancel'            => 'Cancel',
-    'success'           => 'Configuration Options successfully saved.',
-    'captcha'           => 'Sécurité',
-	'question'          => 'L\'action ci-dessous permet de tester si vous êtes un visiteur humain et réduit le nombre de soumissions non désirées. Déverrouillez pour soumettre le formulaire...',
-	'what_code'         => '',
-    'view_log'          => 'Voir ou effacer les fichiers Log de Geeklog.',
-    'file'              => 'Fichier :',
-    'view_file'         => 'Voir le fichier Log',
+    'access_denied'     => 'Accès non autorisé',
+    'access_denied_msg' => "Vous ne disposez pas des droits nécessaires.",
+    'entry_error' => "La vérification a échoué. Réessayez avec la nouvelle question.",
+    'log_viewer' => "Journal CAPTCHA",
+    'view_log' => "Consulter ou vider le journal CAPTCHA.",
     'clear_file'        => 'Effacer le fichier Log',
     'file_cleared'      => 'Fichier Log effacé',
-	'txtLock'           => 'Verrouillé : Le formulaire ne peut pas être envoyé',
-	'txtUnlock'         => 'Déverrouillé : Le formulaire peut être envoyé',
 );
 
-$PLG_captcha_MESSAGE1 = 'CAPTCHA plugin upgrade : Mise à jour réussie.';
-$PLG_captcha_MESSAGE2 = 'CAPTCHA plugin upgrade  : La mise à jour à échouée. Consultez le fichier error.log';
-$PLG_captcha_MESSAGE3 = 'Le plugin CAPTCHA à été installé.';
+$PLG_captcha_MESSAGE1 = 'CAPTCHA : mise à jour réussie.';
+$PLG_captcha_MESSAGE2 = 'CAPTCHA : échec de la mise à jour. Consultez le journal Geeklog.';
+$PLG_captcha_MESSAGE3 = 'CAPTCHA : installation réussie.';
 
 // Localization of the Admin Configuration UI
 $LANG_configsections['captcha'] = array(
-    'label' => 'Captcha',
-    'title' => 'Captcha Configuration'
+    'label' => "CAPTCHA",
+    'title' => "Configuration de CAPTCHA"
 );
 
 $LANG_confignames['captcha'] = array(
-    'anonymous_only' => 'Anonymous Only',
-	'remoteusers' => 'Force CAPTCHA for all Remote Users',
-	'debug' => 'Debug',
-	'enable_comment' => 'Enable Comment',
-	'enable_contact' => 'Enable Contact',
-	'enable_emailstory' => 'Enable Email Story',
-	'enable_forum' => 'Enable Forum',
-	'enable_registration' => 'Enable Registration',
-	'enable_mediagallery' => 'Enable Media Gallery (Postcards)',
-	'enable_rating' => 'Enable Rating Plugin Support',
-	'enable_story' => 'Enable Story',
-	'enable_calendar' => 'Enable Calendar Plugin Support',
-	'enable_links' => 'Enable Links Plugin Support',
-	'logging' => 'Log invalid CAPTCHA attempts',
-	'input_id' => 'ID personnalisable pour input caché',
-	'use_slider' => 'Activer le slider',
+    'anonymous_only' => "Limiter la protection aux visiteurs anonymes",
+    'remoteusers' => "Protéger aussi les comptes à connexion distante",
+    'debug' => "Activer le diagnostic",
+    'enable_comment' => "Protéger les commentaires",
+    'enable_contact' => "Protéger le formulaire de contact",
+    'enable_emailstory' => "Protéger l’envoi des articles par courriel",
+    'enable_forum' => "Protéger le forum",
+    'enable_registration' => "Protéger les inscriptions",
+    'enable_mediagallery' => "Protéger les cartes Media Gallery",
+    'enable_rating' => "Protéger les évaluations",
+    'enable_story' => "Protéger les propositions d’articles",
+    'enable_calendar' => "Protéger les propositions d’événements",
+    'enable_links' => "Protéger les propositions de liens",
+    'logging' => "Consigner les refus dans le journal CAPTCHA",
+    'input_id' => "Suffixe du champ leurre (1 à 32 lettres, chiffres, tirets ou soulignés)",
+    'use_slider' => "Activer la question anti-spam locale (ancien réglage du curseur)",
 );
 
 $LANG_configsubgroups['captcha'] = array(
-    'sg_main' => 'Main Settings'
+    'sg_main' => "Paramètres principaux"
 );
 
 $LANG_tab['captcha'] = array(
-    'tab_main' => 'General Captcha Settings'
+    'tab_main' => "Paramètres généraux"
 );
  
 $LANG_fs['captcha'] = array(
-    'fs_config' => 'CAPTCHA Configuration',
-    'fs_integration' => 'CAPTCHA Integration'    
+    'fs_config' => "Configuration de CAPTCHA",
+    'fs_integration' => "Formulaires protégés"
 );
 
 // Note: entries 0 is the same as in $LANG_configselects['Core']
 $LANG_configselects['captcha'] = array(
-    0 => array('True' => 1, 'False' => 0)
+    0 => array('Oui' => 1, 'Non' => 0)
 );
 
-?>
+global $LANG_configtooltips;
+$LANG_configtooltips['captcha'] = array(
+    'use_slider' => "La désactivation conserve le mode passif historique : les champs invisibles et la limite de fréquence restent actifs.",
+    'logging' => "Le journal facultatif indique les formulaires concernés par des refus. Il ne consigne ni leur contenu, ni les adresses réseau, ni les jetons.",
+    'input_id' => "Conservez le suffixe proposé, sauf si un autre champ du site utilise le même nom.",
+);

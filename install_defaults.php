@@ -32,8 +32,8 @@
 // +---------------------------------------------------------------------------+
 //
 
-if (strpos(strtolower($_SERVER['PHP_SELF']), 'install_defaults.php') !== false) {
-    die('This file can not be used on its own!');
+if (!function_exists('DB_query')) {
+    exit;
 }
 
 /*
@@ -61,6 +61,8 @@ $_CP_DEFAULT['enable_story']   = 1;
 $_CP_DEFAULT['enable_calendar']   = 1;
 $_CP_DEFAULT['enable_links']   = 1;
 $_CP_DEFAULT['logging']   = 0;
+$_CP_DEFAULT['input_id'] = 'captcha';
+$_CP_DEFAULT['use_slider'] = 1;
 
 /**
 * Initialize Captcha plugin configuration
@@ -88,9 +90,9 @@ function plugin_initconfig_captcha()
                 'select', 0, 0, 0, 50, true, 'captcha', 0);
         $c->add('logging', $_CP_DEFAULT['logging'],
                 'select', 0, 0, 0, 60, true, 'captcha', 0);
-		$c->add('input_id', rand(),
+		$c->add('input_id', $_CP_DEFAULT['input_id'],
                 'text', 0, 0, 0, 70, true, 'captcha', 0);
-		$c->add('use_slider', 1,
+		$c->add('use_slider', $_CP_DEFAULT['use_slider'],
 					'select', 0, 0, 0, 80, true, 'captcha', 0);
 
         $c->add('fs_integration', NULL, 'fieldset', 0, 10, NULL, 0, true, 'captcha', 0);
@@ -124,5 +126,3 @@ function plugin_initconfig_captcha()
 
     return true;
 }
-
-?>

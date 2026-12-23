@@ -1,6 +1,13 @@
-<div class="captcha_admin">
-	<h2>{title}</h2>
-	<div class="captcha_admin_body">
-		{admin_body}
-	</div>
-</div>
+<!-- CAPTCHA 3.6.0 | templates/administration.thtml | Plugin log view and explicit cleanup. GPL-2.0-or-later; see admin/index.php for original attribution. -->
+<section class="captcha-admin-log" aria-labelledby="captcha-admin-log-title">
+    <h2 id="captcha-admin-log-title">{lang_log_title}</h2>
+    <p>{lang_log_tail}</p>
+    <p role="status">{status}</p>
+    <p>{log_status}</p>
+    <pre tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;word-wrap:break-word;max-height:24rem;overflow:auto">{log}</pre>
+    <form method="post" action="{admin_url}">
+        <input type="hidden" name="{csrf_name}" value="{csrf_value}"{xhtml}>
+        <label><input type="checkbox" name="confirm_clear" value="1" required="required"{xhtml}> {lang_confirm_clear}</label>
+        <button type="submit" name="action" value="clear">{lang_clear}</button>
+    </form>
+</section>

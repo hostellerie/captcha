@@ -4,6 +4,8 @@
   "name": "captcha",
   "icon": "public_html/captcha.png",
   "requires": {
-    "geeklog": "1.8.0"
-  }
+    "geeklog": "2.2.2",
+    "php": "5.6.40"
+  },
+  "version": "3.6.0"
 }

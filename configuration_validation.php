@@ -29,11 +29,12 @@
 // |                                                                           |
 // +---------------------------------------------------------------------------+
 
-if (strpos(strtolower($_SERVER['PHP_SELF']), 'configuration_validation.php') !== false) {
-    die('This file can not be used on its own!');
+if (!function_exists('DB_query')) {
+    exit;
 }
 
 // General Captcha Settings
+global $_CONF_VALIDATE;
 $_CONF_VALIDATE['captcha']['anonymous_only'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['captcha']['remoteusers'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['captcha']['debug'] = array('rule' => 'boolean');
@@ -49,4 +50,5 @@ $_CONF_VALIDATE['captcha']['enable_calendar'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['captcha']['enable_links'] = array('rule' => 'boolean');
 $_CONF_VALIDATE['captcha']['logging'] = array('rule' => 'boolean');
 
-?>
+$_CONF_VALIDATE['captcha']['use_slider'] = array('rule' => 'boolean');
+$_CONF_VALIDATE['captcha']['input_id'] = array('rule' => array('custom', '/\A[A-Za-z0-9_-]{1,32}\z/D'));

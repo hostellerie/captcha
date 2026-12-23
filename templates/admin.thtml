@@ -1,26 +1,18 @@
-
-<h2>{lang_msg}</h2>
-<table width="100%" cellspacing="5" cellpadding="5">
-<tr>
-  <td colspan="2"valign="middle">
-	<table border="0" cellspacing="0" cellpadding="2" width="100%">
-	<tr>
-	  <td rowspan="2" align="left" style="width:60px">
-	    <a href="{site_admin_url}/plugins/captcha/index.php">
-	      <img src="{site_url}/captcha/captcha.png" style="border:none;" alt=""{xhtml}>
-	    </a>
-	  </td>
-	  <td style="text-align:left;"><span style="font-size:1.2em;font-weight:bold;">{lang_admin} - v{version}</span></td>
-	</tr>
-	</table>
-  </td>
-</tr>
-<tr>
-<td>
-{lang_overview}
-{config_link}
-</td>
-</tr>
-  </td>
-</tr>
-</table>
+<!-- CAPTCHA 3.6.0 | templates/admin.thtml | Root-only dashboard and native configuration navigation. GPL-2.0-or-later; see admin/index.php for original attribution. -->
+<section class="captcha-admin">
+    <h1>{lang_admin} {version}</h1>
+    <nav class="plugin-admin-nav" aria-label="{lang_admin}">
+        <div class="plugin-admin-nav__primary">
+            <form class="plugin-admin-nav__form" method="post" action="{config_url}">
+                <input type="hidden" name="conf_group" value="captcha"{xhtml}>
+                <button class="plugin-admin-nav__item" type="submit">{lang_config}</button>
+            </form>
+            <a class="plugin-admin-nav__item" href="#captcha-admin-help">{lang_help}</a>
+        </div>
+    </nav>
+    <details id="captcha-admin-help" open="open">
+        <summary>{lang_help}</summary>
+        <p>{lang_help_text}</p>
+    </details>
+    {log_section}
+</section>

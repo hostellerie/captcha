@@ -35,6 +35,12 @@
 * @package Captcha
 */
 
+/**
+ * Register plugin metadata, ACLs and schema.
+ *
+ * @param string $pi_name Plugin identifier required by Geeklog.
+ * @return array Installation manifest.
+ */
 function plugin_autoinstall_captcha($pi_name)
 {
     $pi_name         = 'captcha';
@@ -44,9 +50,9 @@ function plugin_autoinstall_captcha($pi_name)
     $info = array(
         'pi_name'         => $pi_name,
         'pi_display_name' => $pi_display_name,
-        'pi_version'      => '3.5.5',
-        'pi_gl_version'   => '1.8.0',
-        'pi_homepage'     => 'http://www.geeklog.fr/'
+        'pi_version'      => '3.6.0',
+        'pi_gl_version'   => '2.2.2',
+        'pi_homepage'     => 'https://github.com/hostellerie/captcha'
     );
 
     $groups = array(
@@ -76,6 +82,12 @@ function plugin_autoinstall_captcha($pi_name)
     return $inst_parms;
 }
 
+/**
+ * Initialize native configuration on installation.
+ *
+ * @param string $pi_name Plugin identifier.
+ * @return bool True on success.
+ */
 function plugin_load_configuration_captcha($pi_name)
 {
     global $_CONF;
@@ -88,56 +100,17 @@ function plugin_load_configuration_captcha($pi_name)
     return plugin_initconfig_captcha();
 }
 
+/** Check the native installer runtime prerequisites.
+ *
+ * @param string $pi_name Plugin identifier.
+ * @return bool True for the supported Core, PHP and database baseline.
+ */
 function plugin_compatible_with_this_version_captcha($pi_name)
 {
-    global $_CONF, $_DB_dbms;
-
-    // check if we support the DBMS the site is running on
-    $dbFile = $_CONF['path'] . 'plugins/' . $pi_name . '/sql/'
-            . $_DB_dbms . '_install.php';
-    if (! file_exists($dbFile)) {
-        return false;
-    }
-
-    if (function_exists('COM_printUpcomingEvents')) {
-        // if this function exists, then someone's trying to install the
-        // plugin on Geeklog 1.4.0 or older - sorry, but that won't work
-        return false;
-    }     
-
-    if (!function_exists('COM_createLink')) {
-        return false;
-    }
-
-    if (!function_exists('SEC_createToken')) {
-        return false;
-    }
-
-    if (!function_exists('COM_showMessageText')) {
-        return false;
-    }
-
-    if (!function_exists('SEC_getTokenExpiryNotice')) {
-        return false;
-    }
-
-    if (!function_exists('SEC_loginRequiredForm')) {
-        return false;
-    }
-
-    return true;
+    global $_DB_dbms;
+    return PHP_VERSION_ID >= 50640
+        && (function_exists('random_bytes') || function_exists('openssl_random_pseudo_bytes'))
+        && defined('VERSION') && isset($_DB_dbms)
+        && version_compare(VERSION, '2.2.2', '>=')
+        && $_DB_dbms === 'mysql';
 }
-
-function plugin_postinstall_captcha($pi_name)
-{
-    global $_TABLES, $_CONF, $_USER;
-	
-    /* This code is for statistics ONLY */
-    $message =  'Completed captcha plugin install: ' .date('m d Y',time()) . "   AT " . date('H:i', time()) . "\n";
-    $message .= 'Site: ' . $_CONF['site_url'] . ' and Sitename: ' . $_CONF['site_name'] . "\n";
-    $pi_version = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'captcha'");
-    COM_mail("ben@geeklog.fr","$pi_name Version:$pi_version Install successfull",$message);
-
-	return true;
-}
-?>

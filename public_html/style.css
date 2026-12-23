@@ -1,19 +1,4 @@
-/* CAPTCHA Plugin */
-
-#captcha-form {
-  padding:10px 0px 10px 0px;
-}
-#captcha-image{
-  margin-right:25px;
-}
-.captcha_logview {
-  font-family:"Courier New", Courier, monospace;
-  margin:5px 15px;
-}
-.captcha_admin {
-  padding:0px 10px;
-}
-.captcha_admin_body {
-  background: #EEE;
-  padding:5px 15px;
-}
+/* CAPTCHA for Geeklog: local challenge presentation. GPL-2.0-or-later. */
+.captcha-challenge { margin: 0.75rem 0; }
+.captcha-challenge label { display: block; margin-bottom: 0.3rem; }
+.captcha-challenge input { width: 5em; max-width: 100%; }
