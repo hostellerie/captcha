@@ -64,3 +64,18 @@ Priorités : **P0** = bloquant pour la publication ; **P1** = stabilisation 3.6 
 - PHP : https://www.php.net/manual/en/migration81.deprecated.php
 - PHP : https://www.php.net/manual/en/migration84.php
 - Point de départ : https://github.com/hostellerie/captcha/tree/b9d3e9e028f22b80f992b77996f706d6d27b6db2
+
+## Point de qualification 3.6.0 — 23 décembre 2026
+
+Le baseline de Memorandum remplace la cible historique de l’audit : Geeklog 2.2.2 minimum et PHP 5.6.40 minimum. L’audit originel ci-dessus est conservé pour la traçabilité. Les points encore partiellement vérifiés restent ouverts.
+
+- [x] Vérification locale de la syntaxe de tous les fichiers PHP et INC et des tests unitaires de contrat des hooks avec PHP 5.6.40 et 8.4.27 sur ARM64.
+- [x] Archive de développement vérifiée fichier par fichier et installée nativement sur Geeklog 2.2.2 et Geeklog 2.2.3 Beta 2 avec PHP 8.4.27 et MariaDB 11.8.6.
+- [x] Migration native de 3.5.5 vers 3.6.0 avec réglages conservés, puis désactivation, réactivation et désinstallation sur Geeklog 2.2.2.
+- [x] Deux sites isolés sous Geeklog 2.2.2 partageant les fichiers privés du plugin, avec bases et paramètres distincts : chaque défi réside dans la base de son site et la mise à jour d’un site ne modifie pas l’autre.
+- [x] Inscription fictive sous Denim avec transport de courriel neutralisé. Champ étiqueté atteint au clavier à 390 px, sans débordement ni script du curseur. Journal Root : lecture échappée, POST protégé, effacement du seul journal du plugin ; route indisponible après désactivation.
+- [ ] Exécuter la matrice CI distante PHP 5.6.40, 8.1, 8.3 et 8.4. Les tests unitaires utilisent des doubles Geeklog ; ils ne constituent pas une recette complète sous ces quatre versions.
+- [ ] Compléter la recette de tous les formulaires (notamment Forum, Media Gallery et Rating), le tactile réel, les technologies d’assistance et les performances sur une base de volume réaliste.
+- [ ] Qualifier le Core 2.2.2 et la Beta 2 non adaptés sous PHP 8.4 avant toute annonce globale. Les bancs isolés corrigent le motif PCRE de Net_URL2 et la gestion par le Core des avertissements volontairement masqués. Le plugin ne distribue aucune modification de Core.
+
+L’index de purge est créé sur une installation neuve. Une migration 3.5.5 conserve le schéma historique sans DDL ni écrasement de réglages ; l’ajout idempotent de l’index aux bases historiques reste à arbitrer avec une mesure de charge. PostgreSQL n’est pas annoncé. L’efficacité contre les bots évolués n’est pas établie ; pas de test en production avant la clôture des vérifications requises.
