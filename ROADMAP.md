@@ -74,7 +74,8 @@ Le baseline de Memorandum remplace la cible historique de l’audit : Geeklog 2.
 - [x] Migration native de 3.5.5 vers 3.6.0 avec réglages conservés, puis désactivation, réactivation et désinstallation sur Geeklog 2.2.2.
 - [x] Deux sites isolés sous Geeklog 2.2.2 partageant les fichiers privés du plugin, avec bases et paramètres distincts : chaque défi réside dans la base de son site et la mise à jour d’un site ne modifie pas l’autre.
 - [x] Inscription fictive sous Denim avec transport de courriel neutralisé. Champ étiqueté atteint au clavier à 390 px, sans débordement ni script du curseur. Journal Root : lecture échappée, POST protégé, effacement du seul journal du plugin ; route indisponible après désactivation.
-- [ ] Exécuter la matrice CI distante PHP 5.6.40, 8.1, 8.3 et 8.4. Les tests unitaires utilisent des doubles Geeklog ; ils ne constituent pas une recette complète sous ces quatre versions.
+- [x] [GitHub Actions](https://github.com/hostellerie/captcha/actions/runs/51311202102) : 4 versions PHP (5.6.40, 8.1, 8.3 et 8.4), construction et contrôle du ZIP, vérification de sa mise à jour sur la branche. Les tests CI des hooks utilisent des doubles Geeklog, pas quatre installations complètes.
+- [x] Sous Geeklog 2.2.2 natif : affichage HTTP des questions sur inscription, contact, calendrier et liens, avec PHP 5.6.40 et 8.4.27. L’inscription complète est confirmée sous PHP 8.4.27 ; les trois autres parcours n’ont pas été soumis de bout en bout.
 - [ ] Compléter la recette de tous les formulaires (notamment Forum, Media Gallery et Rating), le tactile réel, les technologies d’assistance et les performances sur une base de volume réaliste.
 - [ ] Qualifier le Core 2.2.2 et la Beta 2 non adaptés sous PHP 8.4 avant toute annonce globale. Les bancs isolés corrigent le motif PCRE de Net_URL2 et la gestion par le Core des avertissements volontairement masqués. Le plugin ne distribue aucune modification de Core.
 
